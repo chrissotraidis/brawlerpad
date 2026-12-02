@@ -1,5 +1,41 @@
 # Building
 
+## Install options
+
+| Option | Status | What to do |
+|---|---|---|
+| Local Apple Silicon macOS app | **Available now** | With [PadMint](https://github.com/chrissotraidis/padmint/releases/latest) 0.5.5 or newer, choose Super Smash Bros., then **This Mac** (one-time setup: `brew install dylibbundler`), or run `scripts/build-macos-app.sh` yourself. The ROM-free app prompts for your supported ROM on first launch. |
+| iPhone/iPad Simulator | **Available now** | Run `scripts/build-ios-simulator.sh`, install with `simctl`, then select your ROM through Files. |
+| Make your own IPA with PadMint | **Available** | On an Apple Silicon Mac, or on [GitHub's free Mac](https://github.com/chrissotraidis/padmint#github-cloud-build-no-mac-needed) without one, PadMint builds BrawlerPad from this repository's latest release. See [Get started](../README.md#get-started). |
+| Signed physical-device build | **Locally verified** | A development-signed build installs and runs on registered iPhone and iPad hardware. Public signing and distribution are not included. |
+| App Store / TestFlight | **Not announced** | No public store listing or TestFlight exists. |
+
+## Quick start
+
+```sh
+git clone https://github.com/chrissotraidis/brawlerpad.git
+cd brawlerpad
+scripts/clone-sources.sh
+
+# Choose one or more targets.
+scripts/build-macos-app.sh
+scripts/build-ios-simulator.sh
+scripts/build-ios-device.sh
+scripts/package-ios.sh
+```
+
+All generated source trees, build products, packages, ROMs, and extracted game
+archives stay outside Git. Before publishing or sharing a binary, follow the
+[release checklist](RELEASE_CHECKLIST.md).
+
+## Repository boundary
+
+`ref/` is ignored local storage for upstream research checkouts and a
+user-supplied ROM. It is never packaged. Exact upstream revisions are recorded
+in [DEPENDENCIES.md](DEPENDENCIES.md). The repository safety gate,
+`scripts/check-repo-safety.sh`, rejects ROMs, extracted archives, applications,
+packages, signing material, large generated files, and likely credentials.
+
 ## Requirements
 
 - Apple Silicon Mac
@@ -220,3 +256,48 @@ an app source/resource group. `f3d.o2r` is the sole allowed O2R: the audit
 requires it to be at most 1 MiB and contain only known renderer-shader paths and
 extensions. Run `scripts/check-repo-safety.sh` before every commit or package
 operation.
+
+## Reproducible and ROM-free
+
+```mermaid
+flowchart LR
+    A["BrawlerPad scripts"] --> B["Pinned BattleShip sources"]
+    B --> C["Ordered BrawlerPad patches"]
+    C --> D["ROM-free native app or unsigned IPA"]
+    E["Your supported ROM"] --> F["Local validation and Torch extraction"]
+    D --> F
+    F --> G["Application Support archive, saves, and gameplay"]
+```
+
+The compile and package steps never read or embed your ROM. The package audits
+reject ROM extensions, playable archives, saves, credentials, profiles,
+certificates, private keys, personal paths, and unintended generated files.
+A fresh remote clone has replayed every pinned source and maintained patch,
+then built and audited the macOS app/DMG, arm64 Simulator app, generic arm64
+iPhoneOS app, and two byte-identical unsigned IPAs.
+
+## Project map
+
+| Path | Purpose |
+|---|---|
+| [`scripts/clone-sources.sh`](../scripts/clone-sources.sh) | Fetch exact upstream pins and replay maintained patches |
+| [`scripts/build-macos-app.sh`](../scripts/build-macos-app.sh) | Build and audit the Apple Silicon app and DMG |
+| [`scripts/build-ios-simulator.sh`](../scripts/build-ios-simulator.sh) | Build the universal iPhone/iPad Simulator app |
+| [`scripts/build-ios-device.sh`](../scripts/build-ios-device.sh) | Build and audit the unsigned arm64 iPhoneOS app |
+| [`scripts/package-ios.sh`](../scripts/package-ios.sh) | Create and audit the deterministic unsigned IPA |
+| [`scripts/check-repo-safety.sh`](../scripts/check-repo-safety.sh) | Reject game data, secrets, signing material, and generated products |
+| [`patches/`](../patches/) | Ordered BrawlerPad changes applied to pinned upstream sources |
+| [`docs/PLAN.md`](PLAN.md) | Architecture and milestone plan |
+| [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | Runtime and platform boundaries |
+| [`docs/BUILDING.md`](BUILDING.md) | Full build, install, and signing instructions |
+| [`docs/CONTROLS.md`](CONTROLS.md) | Touch, settings and controller behavior |
+| [`docs/INSTALL_IPA.md`](INSTALL_IPA.md) | Developer-preview IPA download and local re-signing guide |
+| [`docs/TESTING.md`](TESTING.md) | Evidence matrix and explicit acceptance boundaries |
+| [`docs/STATUS.md`](STATUS.md) | Current verified state and remaining work |
+| [`docs/RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | Source and binary-publication gates |
+| [`docs/WORKLOG.md`](WORKLOG.md) | Chronological implementation and test record |
+| [`RIGHTS_AND_LICENSES.md`](../RIGHTS_AND_LICENSES.md) | Rights and redistribution boundary |
+| [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) | Exact upstream revisions, purposes, and licenses |
+
+Generated source trees, build directories, artifacts, ROMs, and ROM-derived
+archives are ignored and must never be committed.
