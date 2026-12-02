@@ -4,6 +4,12 @@ BrawlerPad is an independent, unofficial source-port project. It is not
 affiliated with or endorsed by Nintendo, HAL Laboratory, JRickey, Harbour
 Masters, libultraship, or the upstream decompilation project.
 
+## Project license
+
+BrawlerPad's own integration code, scripts, documentation and original
+artwork are released under the [MIT License](LICENSE). The license grants no
+rights to third-party code or game material.
+
 ## Game data and screenshots
 
 This repository does not distribute a Nintendo ROM, extracted original game

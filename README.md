@@ -225,9 +225,9 @@ with your device, its OS version and the steps that led to it.
 
 ## License
 
-The BrawlerPad integration, scripts, documentation, and original artwork are
-publicly readable for this project but do not grant rights to third-party code
-or game material. BattleShip's MIT grant is scoped to its port-owned code and
+The BrawlerPad integration, scripts, documentation and original artwork are
+released under the [MIT License](LICENSE). The license grants no rights to
+third-party code or game material. BattleShip's MIT grant is scoped to its port-owned code and
 excludes Nintendo/HAL material and the decompilation tree, which has no
 explicit license file, so the combined tree is not MIT or fully open source.
 Every dependency retains its own license and notices. Read the scoped
